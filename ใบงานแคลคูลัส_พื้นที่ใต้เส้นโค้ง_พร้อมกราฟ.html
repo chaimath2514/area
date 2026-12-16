@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>เครื่องมือสร้างใบงานคณิตศาสตร์ เรื่อง การหาพื้นที่ใต้เส้นโค้ง (แคลคูลัส)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<style>
+:root {
+  --primary: #4f46e5;
+  --dark: #312e81;
+  --secondary: #ec4899;
+  --accent: #f59e0b;
+  --green: #059669;
+  --green-bg: #ecfdf5;
+  --paper1: #eef2ff;
+  --paper2: #fdf2f8;
+  --border: #c7d2fe;
+  --card: #e2e8f0;
+  --ink: #0f172a;
+  --muted: #64748b;
+  --glow: rgba(79, 70, 229, 0.22);
+}
+[data-theme="2"] {
+  --primary: #0284c7;
+  --dark: #0c4a6e;
+  --secondary: #06b6d4;
+  --accent: #0ea5e9;
+  --paper1: #f0f9ff;
+  --paper2: #ecfeff;
+  --border: #bae6fd;
+  --card: #dbeafe;
+  --glow: rgba(2, 132, 199, 0.22);
+}
+[data-theme="3"] {
+  --primary: #059669;
+  --dark: #064e3b;
+  --secondary: #10b981;
+  --accent: #d97706;
+  --paper1: #ecfdf5;
+  --paper2: #f0fdf4;
+  --border: #a7f3d0;
+  --card: #d1fae5;
+  --glow: rgba(5, 150, 105, 0.22);
+}
+[data-theme="4"] {
+  --primary: #ea580c;
+  --dark: #7c2d12;
+  --secondary: #f97316;
+  --accent: #eab308;
+  --paper1: #fff7ed;
+  --paper2: #fefce8;
+  --border: #fed7aa;
+  --card: #ffedd5;
+  --glow: rgba(234, 88, 12, 0.22);
+}
+[data-theme="5"] {
+  --primary: #334155;
+  --dark: #0f172a;
+  --secondary: #64748b;
+  --accent: #475569;
+  --paper1: #f8fafc;
+  --paper2: #f1f5f9;
+  --border: #cbd5e1;
+  --card: #e2e8f0;
+  --glow: rgba(51, 65, 85, 0.2);
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px;
+  background:
+    radial-gradient(circle at 12% 10%, #e0e7ff 0%, transparent 40%),
+    radial-gradient(circle at 88% 15%, #fce7f3 0%, transparent 42%),
+    radial-gradient(circle at 50% 95%, #e0f2fe 0%, transparent 45%),
+    #f8fafc;
+  min-height: 100vh;
+  font-family: 'Kanit', sans-serif;
+  color: var(--ink);
+}
+
+.app {
+  max-width: 1460px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: 375px minmax(0, 1fr);
+  gap: 26px;
+  align-items: start;
+}
+
+/* Modern Glassmorphism Control Panel */
+.panel {
+  position: sticky;
+  top: 20px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-radius: 26px;
+  box-shadow:
+    0 24px 50px -12px rgba(15, 23, 42, 0.12),
+    0 0 0 1px rgba(226, 232, 240, 0.7);
+  padding: 24px;
+  transition: all 0.25s ease;
+}
+
+.brand-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.brand-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(135deg, var(--paper1), #ffffff);
+  color: var(--dark);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 999px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+
+.version-pill {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--primary);
+  background: var(--paper1);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.panel h1 {
+  font-size: 21px;
+  font-weight: 700;
+  margin: 0;
+  color: var(--dark);
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+
+.sub {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 4px 0 16px;
+}
+
+.divider {
+  height: 1px;
+  background: linear-gradient(90deg, var(--border), rgba(226,232,240,0.4), transparent);
+  margin: 14px 0;
+}
+
+.field { margin: 12px 0; }
+.field label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 5px;
+  color: #334155;
+}
+.badge-max {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--primary);
+  background: var(--paper1);
+  padding: 1px 7px;
+  border-radius: 6px;
+}
+
+.field select,
+.field input[type="number"],
+.field input[type="text"] {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 12px;
+  font: 400 13.5px 'Kanit', sans-serif;
+  background: #ffffff;
+  color: #1e293b;
+  transition: all 0.2s ease;
+}
+
+.field select:hover,
+.field input:hover {
+  border-color: #cbd5e1;
+}
+
+.field select:focus,
+.field input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3.5px var(--glow);
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.hint {
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.45;
+  margin-top: 5px;
+  background: #f8fafc;
+  padding: 6px 10px;
+  border-radius: 9px;
+  border-left: 3px solid var(--primary);
+}
+
+/* Theme Selector */
+.theme-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 7px;
+}
+.theme-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 8px 4px;
+  background: white;
+  cursor: pointer;
+  font: 400 11.5px 'Kanit', sans-serif;
+  color: #475569;
+  transition: all 0.18s ease;
+}
+.theme-btn:hover {
+  transform: translateY(-1px);
+  border-color: #cbd5e1;
+}
+.theme-btn .dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  box-shadow: 0 2px 5px rgba(15, 23, 42, 0.18), inset 0 0 0 2px rgba(255,255,255,0.75);
+}
+.theme-btn.active {
+  border-color: var(--primary);
+  background: var(--paper1);
+  color: var(--dark);
+  font-weight: 600;
+  box-shadow: 0 3px 10px -2px var(--glow);
+}
+
+/* Action Buttons */
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin-top: 16px;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 13px;
+  padding: 11px 12px;
+  color: white;
+  font: 500 13.5px 'Kanit', sans-serif;
+  cursor: pointer;
+  box-shadow: 0 8px 16px -4px rgba(15, 23, 42, 0.18);
+  transition: all 0.18s ease;
+}
+.btn:hover { filter: brightness(1.06); transform: translateY(-1.5px); }
+.btn:active { transform: translateY(0); }
+.btn-full { grid-column: 1 / -1; }
+.generate { background: linear-gradient(135deg, var(--primary), var(--dark)); }
+.answers { background: linear-gradient(135deg, #10b981, #047857); }
+.print { background: linear-gradient(135deg, #f43f5e, #be123c); }
+.jpg { background: linear-gradient(135deg, #0ea5e9, #1d4ed8); }
+
+.note {
+  background: linear-gradient(180deg, #f8fafc, #f1f5f9);
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  margin-top: 14px;
+  padding: 11px 13px;
+  font-size: 11.5px;
+  color: #475569;
+  line-height: 1.55;
+}
+.note strong { color: var(--dark); }
+
+/* Preview Area */
+.preview {
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-radius: 26px;
+  box-shadow: 0 24px 50px -15px rgba(15, 23, 42, 0.08);
+  padding: 20px 24px 30px;
+}
+
+.preview-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #e2e8f0;
+}
+.preview-head h2 {
+  font-size: 17px;
+  font-weight: 600;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #1e293b;
+}
+.preview-stats {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.preview-pill {
+  background: white;
+  border: 1px solid #e2e8f0;
+  padding: 5px 13px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  color: #334155;
+  font-weight: 500;
+  box-shadow: 0 2px 5px rgba(15, 23, 42, 0.03);
+}
+.preview-pill.highlight {
+  background: var(--paper1);
+  border-color: var(--border);
+  color: var(--dark);
+  font-weight: 600;
+}
+
+/* A4 Sheet Styling */
+.sheet {
+  position: relative;
+  background: #ffffff;
+  width: 100%;
+  max-width: 860px;
+  margin: 0 auto 28px;
+  padding: 30px 34px 24px;
+  min-height: 1120px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 14px 36px -8px rgba(15, 23, 42, 0.12);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.sheet::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 6px;
+  background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent));
+}
+.sheet:not(:first-child) {
+  break-before: page;
+  page-break-before: always;
+}
+
+/* Modern Decorative Top Banner */
+.sheet-banner {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(125deg, var(--paper1) 0%, #ffffff 55%, var(--paper2) 100%);
+  border: 1.5px solid var(--border);
+  border-radius: 18px;
+  padding: 16px 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+.sheet-banner::after {
+  content: "∫ f(x) dx";
+  position: absolute;
+  right: 155px;
+  bottom: -6px;
+  font-family: 'Sarabun', serif;
+  font-style: italic;
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--primary);
+  opacity: 0.07;
+  pointer-events: none;
+  user-select: none;
+}
+.banner-left { position: relative; z-index: 1; }
+.tag-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 5px;
+  flex-wrap: wrap;
+}
+.subject-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: linear-gradient(135deg, var(--primary), var(--dark));
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 3px 11px;
+  border-radius: 999px;
+  letter-spacing: 0.02em;
+}
+.topic-chip {
+  display: inline-block;
+  background: #ffffff;
+  color: var(--dark);
+  border: 1px solid var(--border);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+.sheet-banner h1 {
+  font-size: 23.5px;
+  font-weight: 700;
+  color: var(--dark);
+  margin: 0;
+  line-height: 1.25;
+}
+.sheet-subtitle {
+  font-size: 13px;
+  color: #475569;
+  margin: 3px 0 0;
+}
+
+.banner-right {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.set-badge {
+  background: #ffffff;
+  border: 1.5px solid var(--primary);
+  color: var(--dark);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 5px 14px;
+  border-radius: 12px;
+  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.06);
+}
+.level-badge {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--dark);
+  background: rgba(255,255,255,0.9);
+  border: 1px solid var(--border);
+  padding: 2px 10px;
+  border-radius: 999px;
+}
+
+/* Student Info Box */
+.student-bar {
+  display: grid;
+  grid-template-columns: 2.1fr 1.1fr 0.95fr;
+  gap: 10px;
+  margin: 12px 0 10px;
+}
+.info-box {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 11px;
+  padding: 7px 12px;
+  font-size: 13px;
+  color: #334155;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.info-box strong {
+  color: var(--dark);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.dotted-line {
+  flex: 1;
+  border-bottom: 1.5px dotted #94a3b8;
+  height: 15px;
+}
+.score-box {
+  background: linear-gradient(135deg, var(--paper1), #ffffff);
+  border: 1.5px solid var(--border);
+  justify-content: center;
+  font-weight: 600;
+  color: var(--dark);
+}
+
+/* Instruction Callout */
+.instruction {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: #ffffff;
+  border: 1.5px solid var(--border);
+  border-left: 5px solid var(--primary);
+  padding: 8px 14px;
+  border-radius: 11px;
+  font-size: 13px;
+  color: #334155;
+  margin-bottom: 14px;
+}
+.instruction-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.instruction-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: var(--paper1);
+  color: var(--primary);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+.sign-rule-pill {
+  font-family: 'Sarabun', sans-serif;
+  font-size: 12px;
+  color: var(--dark);
+  background: var(--paper1);
+  border: 1px solid var(--border);
+  padding: 2px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+/* Questions Grid - Adaptive Density up to 40 items */
+.questions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px 14px;
+  flex: 1;
+  align-content: start;
+}
+
+.q {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: #ffffff;
+  border: 1.5px solid var(--card);
+  border-radius: 13px;
+  padding: 9px 13px;
+  min-height: 82px;
+  break-inside: avoid;
+  transition: border-color 0.15s ease;
+}
+.q-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+.num {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--primary), var(--dark));
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  font-size: 12.5px;
+  font-weight: 600;
+  flex-shrink: 0;
+  margin-top: 2px;
+  box-shadow: 0 2px 6px -1px var(--glow);
+}
+.q-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+.expr {
+  font-family: 'Sarabun', 'Kanit', sans-serif;
+  font-size: 16.5px;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.35;
+}
+.bound-text {
+  font-family: 'Kanit', 'Sarabun', sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  color: #334155;
+  line-height: 1.35;
+}
+.expr sup, .bound-text sup, .blank sup, .work-line sup {
+  font-size: 0.72em;
+  line-height: 0;
+}
+
+/* Graph Visual Box inside Question Card */
+.q-graph-box {
+  margin-top: 6px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 4px 6px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.q-graph-box svg {
+  width: 100%;
+  max-width: 295px;
+  height: 128px;
+  display: block;
+}
+
+/* Answer / Workspace Area */
+.q-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  margin-top: 6px;
+  padding-top: 5px;
+  border-top: 1px dashed #e2e8f0;
+}
+.ans-label {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.blank {
+  min-width: 125px;
+  height: 23px;
+  border-bottom: 1.5px dotted #94a3b8;
+  text-align: center;
+  font-family: 'Sarabun', 'Kanit', sans-serif;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--green);
+  padding: 0 8px;
+}
+.unit-txt {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+/* Dense Mode when 21-40 questions per sheet */
+.questions.dense-grid {
+  gap: 5px 10px;
+}
+.questions.dense-grid .q {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 41px;
+  padding: 4px 9px;
+  border-radius: 10px;
+  gap: 6px;
+}
+.questions.dense-grid .q.has-graph {
+  flex-direction: column;
+  align-items: stretch;
+  padding: 5px 8px;
+}
+.questions.dense-grid .q.has-graph .q-graph-box svg {
+  height: 78px;
+  max-width: 215px;
+}
+.questions.dense-grid .q-top {
+  align-items: center;
+  gap: 7px;
+}
+.questions.dense-grid .num {
+  width: 21px;
+  height: 21px;
+  font-size: 11px;
+  border-radius: 6px;
+  margin-top: 0;
+}
+.questions.dense-grid .expr {
+  font-size: 13.5px;
+  line-height: 1.25;
+}
+.questions.dense-grid .bound-text {
+  font-size: 11.5px;
+  line-height: 1.2;
+}
+.questions.dense-grid .q-bottom {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+  flex-shrink: 0;
+  gap: 4px;
+}
+.questions.dense-grid .q.has-graph .q-bottom {
+  margin-top: 4px;
+  padding-top: 3px;
+  border-top: 1px dashed #e2e8f0;
+}
+.questions.dense-grid .ans-label,
+.questions.dense-grid .unit-txt {
+  display: none;
+}
+.questions.dense-grid .blank {
+  min-width: 68px;
+  height: 21px;
+  font-size: 13px;
+  padding: 0 5px;
+}
+
+/* Show-Work Mode */
+.questions.work-mode {
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px 14px;
+}
+.questions.work-mode .q {
+  flex-direction: column;
+  align-items: stretch;
+  min-height: 138px;
+  padding: 10px 13px;
+}
+.questions.work-mode .q-bottom {
+  margin-top: 6px;
+  padding-top: 5px;
+  border-top: 1px dashed #e2e8f0;
+}
+.work-lines {
+  display: none;
+  margin-top: 6px;
+}
+.questions.work-mode .work-lines {
+  display: block;
+}
+.work-line {
+  min-height: 22px;
+  border-bottom: 1px dashed #cbd5e1;
+  font-family: 'Sarabun', 'Kanit', sans-serif;
+  font-size: 12.5px;
+  color: #047857;
+  padding: 2px 4px;
+  display: flex;
+  align-items: center;
+  line-height: 1.3;
+}
+
+/* Revealed Answer State */
+.show-answers .blank {
+  border-bottom: 0;
+  background: var(--green-bg);
+  border: 1px solid #a7f3d0;
+  border-radius: 7px;
+  height: auto;
+  min-height: 23px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Footer */
+.sheet-footer {
+  margin-top: 14px;
+  padding-top: 9px;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 11.5px;
+  color: #64748b;
+}
+.teacher-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+  color: #334155;
+}
+.formula-hint {
+  background: var(--paper1);
+  border: 1px solid var(--border);
+  padding: 3px 11px;
+  border-radius: 999px;
+  color: var(--dark);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.saving {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(5px);
+  z-index: 50;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 500;
+}
+
+@media (max-width: 980px) {
+  body { padding: 14px; }
+  .app { grid-template-columns: 1fr; }
+  .panel { position: static; }
+  .sheet { padding: 22px 18px; min-height: 0; }
+}
+@media (max-width: 640px) {
+  .sheet-banner { flex-direction: column; align-items: flex-start; }
+  .banner-right { align-items: flex-start; flex-direction: row; }
+  .student-bar { grid-template-columns: 1fr; }
+  .questions { grid-template-columns: 1fr; }
+  .instruction { flex-direction: column; align-items: flex-start; }
+  .sheet-footer { flex-direction: column; align-items: flex-start; }
+}
+@media print {
+  body { padding: 0; background: #ffffff; }
+  .app { display: block; max-width: none; }
+  .panel, .preview-head { display: none !important; }
+  .preview { padding: 0; border: 0; box-shadow: none; background: #ffffff; border-radius: 0; }
+  .sheet {
+    border: 0;
+    box-shadow: none;
+    border-radius: 0;
+    max-width: none;
+    min-height: 278mm;
+    padding: 7mm 9mm;
+    margin: 0;
+    break-after: page;
+    page-break-after: always;
+  }
+  .sheet:last-child { break-after: auto; page-break-after: auto; }
+  .q { break-inside: avoid; }
+  @page { size: A4; margin: 5mm; }
+}
+</style>
+</head>
+<body data-theme="1">
+
+<div class="app">
+  <aside class="panel">
+    <div class="brand-row">
+      <span class="brand-badge">✦ Math Phanom Calculus</span>
+      <span class="version-pill">สูงสุด 40 ชุด</span>
+    </div>
+    <h1>ใบงานการหาพื้นที่ใต้เส้นโค้ง</h1>
+    <p class="sub">วิชาแคลคูลัสเบื้องต้น • ปริพันธ์จำกัดเขตและกราฟพื้นที่ปิดล้อม</p>
+
+    <div class="field">
+      <label for="schoolName">ชื่อรายวิชา / ระดับชั้น / หัวข้อย่อย</label>
+      <input id="schoolName" type="text" value="คณิตศาสตร์เพิ่มเติม (แคลคูลัสเบื้องต้น) • ชั้น ม.6" placeholder="ระบุชื่อรายวิชาหรือระดับชั้น">
+    </div>
+
+    <div class="field">
+      <label for="mode">รูปแบบโจทย์การหาพื้นที่</label>
+      <select id="mode">
+        <option value="above">1. เส้นโค้งอยู่เหนือแกน X: y = f(x) ≥ 0</option>
+        <option value="below">2. เส้นโค้งอยู่ใต้แกน X: y = f(x) ≤ 0</option>
+        <option value="cross">3. เส้นโค้งตัดแกน X (แบ่งช่วงเหนือและใต้แกน X)</option>
+        <option value="between">4. พื้นที่ระหว่างเส้นโค้ง 2 เส้น (f(x) กับ g(x))</option>
+        <option value="graph" selected>5. โจทย์กราฟแรเงาพื้นที่ปิดล้อม (อ่านกราฟ + หาคำตอบ)</option>
+        <option value="mixed">แบบผสมทุกรูปแบบ (ข้อความ + โจทย์กราฟ)</option>
+      </select>
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label for="count">จำนวนข้อ / แผ่น <span class="badge-max">1–40</span></label>
+        <input id="count" type="number" min="1" max="40" value="8">
+      </div>
+      <div class="field">
+        <label for="sheetCount">จำนวนชุด (แผ่น) <span class="badge-max">สูงสุด 40</span></label>
+        <input id="sheetCount" type="number" min="1" max="40" value="1">
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label for="maxNum">ขอบเขตช่วง x สูงสุด</label>
+        <select id="maxNum">
+          <option value="3">x ∈ [−3, 3]</option>
+          <option value="4" selected>x ∈ [−4, 4]</option>
+          <option value="6">x ∈ [−6, 6]</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="level">ระดับความยาก</label>
+        <select id="level">
+          <option value="easy">ง่าย (พหุนามดีกรี 1–2)</option>
+          <option value="medium" selected>ปานกลาง (พหุนามดีกรี 2–3)</option>
+          <option value="hard">ยาก (พหุนามผสม + ตัดแกน)</option>
+        </select>
+      </div>
+    </div>
+    <div class="hint" id="levelHint">ปานกลาง: กราฟเส้นโค้งพาราโบลา เหนือแกน ใต้แกน ตัดแกน และพื้นที่ระหว่างกราฟ 2 เส้น</div>
+
+    <div class="field">
+      <label for="layoutStyle">รูปแบบพื้นที่ตอบของนักเรียน</label>
+      <select id="layoutStyle">
+        <option value="compact" selected>ช่องเติมคำตอบ (ปรับขนาดอัตโนมัติ)</option>
+        <option value="work">มีบรรทัดแสดงวิธีทำ + ช่องตอบ</option>
+      </select>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="field">
+      <label>เลือกโทนสีใบงาน</label>
+      <div class="theme-row">
+        <button type="button" data-t="1" class="theme-btn active"><span class="dot" style="background:#4f46e5"></span>คราม</button>
+        <button type="button" data-t="2" class="theme-btn"><span class="dot" style="background:#0284c7"></span>ฟ้า</button>
+        <button type="button" data-t="3" class="theme-btn"><span class="dot" style="background:#059669"></span>เขียว</button>
+        <button type="button" data-t="4" class="theme-btn"><span class="dot" style="background:#ea580c"></span>ส้ม</button>
+        <button type="button" data-t="5" class="theme-btn"><span class="dot" style="background:#334155"></span>เทา</button>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn generate btn-full" id="new">⟳ สุ่มโจทย์ชุดใหม่ทั้งหมด</button>
+      <button type="button" class="btn answers btn-full" id="toggle">✓ แสดงเฉลยคำตอบ</button>
+      <button type="button" class="btn print" id="pdf">▣ พิมพ์ / PDF</button>
+      <button type="button" class="btn jpg" id="image">▧ บันทึก JPG</button>
+    </div>
+
+    <div class="note">
+      <strong>สูตรหลักการหาพื้นที่ปิดล้อม:</strong><br>
+      • เหนือแกน X: A = ∫<sub>a</sub><sup>b</sup> f(x) dx<br>
+      • ใต้แกน X: A = −∫<sub>a</sub><sup>b</sup> f(x) dx<br>
+      • ระหว่างเส้นโค้ง: A = ∫<sub>a</sub><sup>b</sup> [f<sub>บน</sub>(x) − f<sub>ล่าง</sub>(x)] dx
+    </div>
+  </aside>
+
+  <main class="preview">
+    <div class="preview-head">
+      <h2>📄 ตัวอย่างใบงานแคลคูลัสขนาด A4 พร้อมพิมพ์</h2>
+      <div class="preview-stats">
+        <span class="preview-pill highlight" id="total">1 ชุด • 8 ข้อต่อแผ่น</span>
+        <span class="preview-pill" id="densityBadge">โหมดมาตรฐาน</span>
+      </div>
+    </div>
+    <div id="sheets"></div>
+  </main>
+</div>
+
+<div class="saving" id="saving">กำลังสร้างไฟล์ภาพความละเอียดสูง กรุณารอสักครู่…</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+let worksheets = [], answersVisible = false;
+
+const rand = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+const gcd = (a, b) => {
+  a = Math.abs(a);
+  b = Math.abs(b);
+  while (b) { [a, b] = [b, a % b]; }
+  return a || 1;
+};
+
+function fmtFrac(num, den) {
+  if (num === 0) return "0";
+  if (den < 0) { num = -num; den = -den; }
+  const g = gcd(num, den);
+  num /= g;
+  den /= g;
+  if (den === 1) return `${num}`;
+  return `${num}/${den}`;
+}
+
+function formatPoly(c3, c2, c1, c0) {
+  const terms = [
+    { c: c3, v: "x<sup>3</sup>" },
+    { c: c2, v: "x<sup>2</sup>" },
+    { c: c1, v: "x" },
+    { c: c0, v: "" }
+  ];
+  let parts = [];
+  for (const t of terms) {
+    if (t.c === 0) continue;
+    const absC = Math.abs(t.c);
+    const numStr = (t.v !== "" && absC === 1) ? "" : `${absC}`;
+    const body = `${numStr}${t.v}`;
+    if (parts.length === 0) {
+      parts.push(t.c < 0 ? `−${body}` : body);
+    } else {
+      parts.push(t.c < 0 ? `− ${body}` : `+ ${body}`);
+    }
+  }
+  return parts.length ? parts.join(" ") : "0";
+}
+
+function evalAnti12(c3, c2, c1, c0, x) {
+  const x2 = x * x;
+  const x3 = x2 * x;
+  const x4 = x3 * x;
+  return 3 * c3 * x4 + 4 * c2 * x3 + 6 * c1 * x2 + 12 * c0 * x;
+}
+
+function evalPolyVal(c, x) {
+  return c[0] * x * x * x + c[1] * x * x + c[2] * x + c[3];
+}
+
+// สร้างกราฟ SVG แสดงเส้นโค้ง แกน X, แกน Y, เส้นขอบเขต และพื้นที่แรเงา
+function buildGraphSVG(cfg) {
+  const W = 310, H = 136;
+  const padL = 26, padR = 20, padT = 16, padB = 20;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+
+  const { f1, f2 = null, a, b, xMin, xMax, yMin, yMax, label1, label2 = "" } = cfg;
+
+  const toX = x => padL + ((x - xMin) / (xMax - xMin)) * plotW;
+  const toY = y => padT + ((yMax - y) / (yMax - yMin)) * plotH;
+
+  const x0 = toX(0);
+  const y0 = toY(0);
+
+  // สร้างพื้นที่แรเงาระหว่าง a ถึง b
+  const steps = 64;
+  let shadePtsTop = [];
+  let shadePtsBot = [];
+  for (let i = 0; i <= steps; i++) {
+    const x = a + (b - a) * (i / steps);
+    const yTop = evalPolyVal(f1, x);
+    const yBot = f2 ? evalPolyVal(f2, x) : 0;
+    shadePtsTop.push(`${toX(x).toFixed(1)},${toY(yTop).toFixed(1)}`);
+    shadePtsBot.unshift(`${toX(x).toFixed(1)},${toY(yBot).toFixed(1)}`);
+  }
+  const shadePoly = [...shadePtsTop, ...shadePtsBot].join(" ");
+
+  // สร้างเส้นโค้ง f1 เต็มช่วง [xMin, xMax]
+  let curve1Pts = [];
+  let curve2Pts = [];
+  for (let i = 0; i <= 80; i++) {
+    const x = xMin + (xMax - xMin) * (i / 80);
+    const y1 = evalPolyVal(f1, x);
+    if (y1 >= yMin - (yMax - yMin) * 0.15 && y1 <= yMax + (yMax - yMin) * 0.15) {
+      curve1Pts.push(`${toX(x).toFixed(1)},${toY(y1).toFixed(1)}`);
+    }
+    if (f2) {
+      const y2 = evalPolyVal(f2, x);
+      if (y2 >= yMin - (yMax - yMin) * 0.15 && y2 <= yMax + (yMax - yMin) * 0.15) {
+        curve2Pts.push(`${toX(x).toFixed(1)},${toY(y2).toFixed(1)}`);
+      }
+    }
+  }
+
+  // เส้นประขอบเขต x = a และ x = b (ถ้าไม่ได้ตัดกันที่แกน/เส้นโค้งอยู่แล้ว)
+  const y1A = evalPolyVal(f1, a), y2A = f2 ? evalPolyVal(f2, a) : 0;
+  const y1B = evalPolyVal(f1, b), y2B = f2 ? evalPolyVal(f2, b) : 0;
+
+  let boundLines = "";
+  if (Math.abs(y1A - y2A) > 0.05) {
+    boundLines += `<line x1="${toX(a).toFixed(1)}" y1="${toY(y1A).toFixed(1)}" x2="${toX(a).toFixed(1)}" y2="${toY(y2A).toFixed(1)}" stroke="var(--primary)" stroke-width="1.3" stroke-dasharray="3,2"/>`;
+  }
+  if (Math.abs(y1B - y2B) > 0.05) {
+    boundLines += `<line x1="${toX(b).toFixed(1)}" y1="${toY(y1B).toFixed(1)}" x2="${toX(b).toFixed(1)}" y2="${toY(y2B).toFixed(1)}" stroke="var(--primary)" stroke-width="1.3" stroke-dasharray="3,2"/>`;
+  }
+
+  // ป้ายกำกับตัวเลขบนแกน X สำหรับ a และ b
+  const fmtTick = n => n < 0 ? `−${Math.abs(n)}` : `${n}`;
+  let xTicks = "";
+  const drawTick = (val) => {
+    if (val === 0) return;
+    const tx = toX(val);
+    const ty = Math.min(Math.max(y0, padT + 6), H - padB - 4);
+    const labelY = y0 > H - padB - 14 ? ty - 5 : ty + 12;
+    xTicks += `
+      <line x1="${tx.toFixed(1)}" y1="${(ty - 3).toFixed(1)}" x2="${tx.toFixed(1)}" y2="${(ty + 3).toFixed(1)}" stroke="#475569" stroke-width="1.2"/>
+      <text x="${tx.toFixed(1)}" y="${labelY.toFixed(1)}" font-size="10" font-family="Sarabun, sans-serif" font-weight="700" fill="#1e293b" text-anchor="middle">${fmtTick(val)}</text>
+    `;
+  };
+  drawTick(a);
+  if (b !== a) drawTick(b);
+
+  // ป้าย 0 ตรงจุดกำเนิด
+  const zeroLabel = (x0 >= padL - 4 && x0 <= W - padR + 4 && y0 >= padT - 4 && y0 <= H - padB + 4)
+    ? `<text x="${(x0 - 6).toFixed(1)}" y="${(y0 + 11).toFixed(1)}" font-size="9.5" font-family="Sarabun, sans-serif" fill="#64748b" text-anchor="end">0</text>`
+    : "";
+
+  return `
+    <svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+      <!-- พื้นที่แรเงา -->
+      <polygon points="${shadePoly}" fill="var(--primary)" fill-opacity="0.24" stroke="none"/>
+
+      <!-- เส้นประขอบเขต -->
+      ${boundLines}
+
+      <!-- แกน X และ แกน Y -->
+      <line x1="${padL - 8}" y1="${y0.toFixed(1)}" x2="${W - padR + 8}" y2="${y0.toFixed(1)}" stroke="#64748b" stroke-width="1.2"/>
+      <polygon points="${W - padR + 11},${y0.toFixed(1)} ${W - padR + 5},${(y0 - 2.8).toFixed(1)} ${W - padR + 5},${(y0 + 2.8).toFixed(1)}" fill="#64748b"/>
+      <text x="${W - padR + 11}" y="${(y0 - 5).toFixed(1)}" font-size="10" font-family="Sarabun, sans-serif" font-weight="700" fill="#475569">X</text>
+
+      <line x1="${x0.toFixed(1)}" y1="${H - padB + 6}" x2="${x0.toFixed(1)}" y2="${padT - 8}" stroke="#64748b" stroke-width="1.2"/>
+      <polygon points="${x0.toFixed(1)},${padT - 11} ${(x0 - 2.8).toFixed(1)},${padT - 5} ${(x0 + 2.8).toFixed(1)},${padT - 5}" fill="#64748b"/>
+      <text x="${(x0 + 6).toFixed(1)}" y="${padT - 4}" font-size="10" font-family="Sarabun, sans-serif" font-weight="700" fill="#475569">Y</text>
+
+      ${zeroLabel}
+      ${xTicks}
+
+      <!-- เส้นโค้ง f1 และ f2 -->
+      <polyline points="${curve1Pts.join(" ")}" fill="none" stroke="var(--dark)" stroke-width="2" stroke-linecap="round"/>
+      ${f2 ? `<polyline points="${curve2Pts.join(" ")}" fill="none" stroke="var(--secondary)" stroke-width="1.9" stroke-linecap="round"/>` : ""}
+
+      <!-- ป้ายสมการมุมขวาบน -->
+      <g transform="translate(${W - 8}, 12)">
+        <text x="0" y="0" font-size="10.5" font-family="Sarabun, sans-serif" font-weight="700" fill="var(--dark)" text-anchor="end">${label1}</text>
+        ${label2 ? `<text x="0" y="13" font-size="10.5" font-family="Sarabun, sans-serif" font-weight="700" fill="var(--secondary)" text-anchor="end">${label2}</text>` : ""}
+      </g>
+    </svg>
+  `;
+}
+
+// สร้างโจทย์รูปแบบกราฟแรเงา
+function makeGraphQuestion(level, maxNum) {
+  const cap = Math.min(maxNum, 5);
+  const gType = level === "easy" ? rand(1, 3) : rand(1, 5);
+
+  // แบบที่ 1: พาราโบลาคว่ำเหนือแกน X: y = k(r^2 - x^2) ปิดล้อมด้วยแกน X
+  if (gType === 1) {
+    const r = rand(1, Math.min(3, cap));
+    const k = level === "easy" ? 1 : rand(1, 2);
+    const c0 = k * r * r;
+    const expr = `จงหาพื้นที่ส่วนที่แรเงาใต้กราฟ y = ${formatPoly(0, -k, 0, c0)}`;
+    const bound = `ปิดล้อมด้วยแกน X บนช่วง [−${r}, ${r}]`;
+    const area12 = evalAnti12(0, -k, 0, c0, r) - evalAnti12(0, -k, 0, c0, -r);
+    const ans = fmtFrac(area12, 12);
+    const explanation = `A = ∫<sub>−${r}</sub><sup>${r}</sup> (${formatPoly(0, -k, 0, c0)}) dx = ${ans}`;
+    const svg = buildGraphSVG({
+      f1: [0, -k, 0, c0],
+      a: -r, b: r,
+      xMin: -(r + 1), xMax: r + 1,
+      yMin: -Math.max(1, c0 * 0.2), yMax: c0 * 1.25,
+      label1: `y = ${c0} − ${k === 1 ? "" : k}x²`
+    });
+    return { expr, bound, ans, explanation, svg };
+  }
+
+  // แบบที่ 2: พาราโบลาหงาย y = k*x^2 + c บนช่วง [a, b] เหนือแกน X
+  if (gType === 2) {
+    const k = 1;
+    const c = rand(1, 3);
+    const a = level === "easy" ? 0 : rand(-1, 1);
+    const b = rand(Math.max(2, a + 2), Math.min(4, cap));
+    const expr = `จงหาพื้นที่ส่วนที่แรเงาใต้กราฟ y = ${formatPoly(0, k, 0, c)}`;
+    const bound = `ตั้งแต่ x = ${a} ถึง x = ${b}`;
+    const area12 = evalAnti12(0, k, 0, c, b) - evalAnti12(0, k, 0, c, a);
+    const ans = fmtFrac(area12, 12);
+    const yTop = k * Math.max(a * a, b * b) + c;
+    const explanation = `A = ∫<sub>${a}</sub><sup>${b}</sup> (${formatPoly(0, k, 0, c)}) dx = ${ans}`;
+    const svg = buildGraphSVG({
+      f1: [0, k, 0, c],
+      a, b,
+      xMin: Math.min(-1, a - 1), xMax: b + 1,
+      yMin: -Math.max(1, yTop * 0.15), yMax: yTop * 1.22,
+      label1: `y = x² + ${c}`
+    });
+    return { expr, bound, ans, explanation, svg };
+  }
+
+  // แบบที่ 3: เส้นตรง y = mx + c เหนือแกน X บนช่วง [a, b] (รูปสี่เหลี่ยมคางหมู/สามเหลี่ยม)
+  if (gType === 3) {
+    const m = rand(1, 2);
+    const c = rand(1, 3);
+    const a = rand(0, 1);
+    const b = rand(a + 2, Math.min(4, cap));
+    const expr = `จงหาพื้นที่ส่วนที่แรเงาใต้เส้นตรง y = ${formatPoly(0, 0, m, c)}`;
+    const bound = `บนช่วง [${a}, ${b}]`;
+    const area12 = evalAnti12(0, 0, m, c, b) - evalAnti12(0, 0, m, c, a);
+    const ans = fmtFrac(area12, 12);
+    const yTop = m * b + c;
+    const explanation = `A = ∫<sub>${a}</sub><sup>${b}</sup> (${formatPoly(0, 0, m, c)}) dx = ${ans}`;
+    const svg = buildGraphSVG({
+      f1: [0, 0, m, c],
+      a, b,
+      xMin: -1, xMax: b + 1,
+      yMin: -1, yMax: yTop * 1.25,
+      label1: `y = ${m === 1 ? "" : m}x + ${c}`
+    });
+    return { expr, bound, ans, explanation, svg };
+  }
+
+  // แบบที่ 4: พาราโบลาหงายอยู่ใต้แกน X: y = k(x^2 - r^2) บนช่วง [-r, r]
+  if (gType === 4) {
+    const r = rand(1, Math.min(3, cap));
+    const k = level === "hard" ? 2 : 1;
+    const c0 = -k * r * r;
+    const expr = `จงหาพื้นที่ส่วนที่แรเงาเหนือกราฟ y = ${formatPoly(0, k, 0, c0)}`;
+    const bound = `ปิดล้อมใต้แกน X บนช่วง [−${r}, ${r}]`;
+    const intVal12 = evalAnti12(0, k, 0, c0, r) - evalAnti12(0, k, 0, c0, -r);
+    const ans = fmtFrac(-intVal12, 12);
+    const yBot = c0;
+    const explanation = `กราฟอยู่ใต้แกน X: A = −∫<sub>−${r}</sub><sup>${r}</sup> (${formatPoly(0, k, 0, c0)}) dx = ${ans}`;
+    const svg = buildGraphSVG({
+      f1: [0, k, 0, c0],
+      a: -r, b: r,
+      xMin: -(r + 1), xMax: r + 1,
+      yMin: yBot * 1.25, yMax: Math.max(1.5, Math.abs(yBot) * 0.3),
+      label1: `y = ${k === 1 ? "" : k}x² − ${Math.abs(c0)}`
+    });
+    return { expr, bound, ans, explanation, svg };
+  }
+
+  // แบบที่ 5: พื้นที่แรเงาระหว่างเส้นตรง y = mx กับพาราโบลา y = x^2
+  const m = rand(2, Math.min(4, cap));
+  const expr = `จงหาพื้นที่ส่วนที่แรเงาระหว่าง y = ${m}x กับ y = x<sup>2</sup>`;
+  const bound = `ปิดล้อมตั้งแต่ x = 0 ถึง x = ${m}`;
+  const area12 = evalAnti12(0, -1, m, 0, m) - evalAnti12(0, -1, m, 0, 0);
+  const ans = fmtFrac(area12, 12);
+  const yTop = m * m;
+  const explanation = `A = ∫<sub>0</sub><sup>${m}</sup> (${m}x − x<sup>2</sup>) dx = ${ans}`;
+  const svg = buildGraphSVG({
+    f1: [0, 0, m, 0],
+    f2: [0, 1, 0, 0],
+    a: 0, b: m,
+    xMin: -0.8, xMax: m + 0.8,
+    yMin: -Math.max(1, yTop * 0.15), yMax: yTop * 1.18,
+    label1: `y = ${m}x`,
+    label2: `y = x²`
+  });
+  return { expr, bound, ans, explanation, svg };
+}
+
+function makeQuestion(kind, level, maxNum) {
+  if (kind === "graph") {
+    return makeGraphQuestion(level, maxNum);
+  }
+
+  const cap = Math.min(maxNum, 6);
+
+  // 1. เส้นโค้งอยู่เหนือแกน X: y = f(x) >= 0 บนช่วง [a, b]
+  if (kind === "above") {
+    const subType = level === "easy" ? rand(1, 2) : rand(1, 3);
+    if (subType === 1) {
+      const m = rand(1, 3);
+      const a = rand(0, 2);
+      const b = rand(a + 2, Math.max(a + 2, cap));
+      const c = rand(1, 5);
+      const expr = `y = ${formatPoly(0, 0, m, c)}`;
+      const bound = `บนช่วง [${a}, ${b}]`;
+      const area12 = evalAnti12(0, 0, m, c, b) - evalAnti12(0, 0, m, c, a);
+      const ans = fmtFrac(area12, 12);
+      const explanation = `A = ∫<sub>${a}</sub><sup>${b}</sup> (${formatPoly(0, 0, m, c)}) dx = ${ans} ตารางหน่วย`;
+      return { expr, bound, ans, explanation };
+    } else if (subType === 2) {
+      const k = level === "hard" ? rand(2, 3) : 1;
+      const c = rand(0, 4);
+      const a = level === "easy" ? 0 : rand(-2, 1);
+      const b = rand(Math.max(1, a + 2), Math.max(2, cap));
+      const expr = `y = ${formatPoly(0, k, 0, c)}`;
+      const bound = `บนช่วง [${a}, ${b}]`;
+      const area12 = evalAnti12(0, k, 0, c, b) - evalAnti12(0, k, 0, c, a);
+      const ans = fmtFrac(area12, 12);
+      const explanation = `A = ∫<sub>${a}</sub><sup>${b}</sup> (${formatPoly(0, k, 0, c)}) dx = ${ans} ตารางหน่วย`;
+      return { expr, bound, ans, explanation };
+    } else {
+      const r = rand(1, Math.min(3, cap));
+      const k = rand(1, 2);
+      const expr = `y = ${formatPoly(0, -k, 0, k * r * r)}`;
+      const bound = `และแกน X (จาก x = −${r} ถึง x = ${r})`;
+      const area12 = evalAnti12(0, -k, 0, k * r * r, r) - evalAnti12(0, -k, 0, k * r * r, -r);
+      const ans = fmtFrac(area12, 12);
+      const explanation = `จุดตัดแกน X คือ x = ±${r}, A = ∫<sub>−${r}</sub><sup>${r}</sup> (${formatPoly(0, -k, 0, k * r * r)}) dx = ${ans}`;
+      return { expr, bound, ans, explanation };
+    }
+  }
+
+  // 2. เส้นโค้งอยู่ใต้แกน X: y = f(x) <= 0 บนช่วง [a, b]
+  if (kind === "below") {
+    const subType = rand(1, 2);
+    if (subType === 1) {
+      const r = rand(1, Math.min(3, cap));
+      const k = level === "easy" ? 1 : rand(1, 2);
+      const expr = `y = ${formatPoly(0, k, 0, -k * r * r)}`;
+      const bound = `และแกน X บนช่วง [−${r}, ${r}]`;
+      const intVal12 = evalAnti12(0, k, 0, -k * r * r, r) - evalAnti12(0, k, 0, -k * r * r, -r);
+      const ans = fmtFrac(-intVal12, 12);
+      const explanation = `กราฟอยู่ใต้แกน X: A = −∫<sub>−${r}</sub><sup>${r}</sup> (${formatPoly(0, k, 0, -k * r * r)}) dx = ${ans}`;
+      return { expr, bound, ans, explanation };
+    } else {
+      const k = rand(1, 2);
+      const c = rand(0, 3);
+      const a = level === "easy" ? 0 : rand(-2, 0);
+      const b = rand(1, Math.min(3, cap));
+      const expr = `y = ${formatPoly(0, -k, 0, -c)}`;
+      const bound = `และแกน X บนช่วง [${a}, ${b}]`;
+      const intVal12 = evalAnti12(0, -k, 0, -c, b) - evalAnti12(0, -k, 0, -c, a);
+      const ans = fmtFrac(-intVal12, 12);
+      const explanation = `กราฟอยู่ใต้แกน X: A = −∫<sub>${a}</sub><sup>${b}</sup> (${formatPoly(0, -k, 0, -c)}) dx = ${ans}`;
+      return { expr, bound, ans, explanation };
+    }
+  }
+
+  // 3. เส้นโค้งตัดแกน X
+  if (kind === "cross") {
+    const subType = level === "hard" ? rand(1, 3) : rand(1, 2);
+    if (subType === 1) {
+      const m = rand(1, 3);
+      const root = rand(0, 2);
+      const a = root - rand(1, 2);
+      const b = root + rand(1, 3);
+      const c = -m * root;
+      const expr = `y = ${formatPoly(0, 0, m, c)}`;
+      const bound = `และแกน X บนช่วง [${a}, ${b}]`;
+      const leftInt12 = evalAnti12(0, 0, m, c, root) - evalAnti12(0, 0, m, c, a);
+      const rightInt12 = evalAnti12(0, 0, m, c, b) - evalAnti12(0, 0, m, c, root);
+      const ans = fmtFrac(Math.abs(leftInt12) + Math.abs(rightInt12), 12);
+      const explanation = `ตัดแกน X ที่ x = ${root} แบ่งเป็น −∫<sub>${a}</sub><sup>${root}</sup> + ∫<sub>${root}</sub><sup>${b}</sup> = ${ans}`;
+      return { expr, bound, ans, explanation };
+    } else if (subType === 2) {
+      const r = rand(1, 2);
+      const b = r + rand(1, 2);
+      const expr = `y = ${formatPoly(0, 1, 0, -r * r)}`;
+      const bound = `และแกน X บนช่วง [0, ${b}]`;
+      const part1 = Math.abs(evalAnti12(0, 1, 0, -r * r, r) - evalAnti12(0, 1, 0, -r * r, 0));
+      const part2 = Math.abs(evalAnti12(0, 1, 0, -r * r, b) - evalAnti12(0, 1, 0, -r * r, r));
+      const ans = fmtFrac(part1 + part2, 12);
+      const explanation = `ตัดแกน X ที่ x = ${r}: พื้นที่ [0,${r}] + [${r},${b}] = ${fmtFrac(part1, 12)} + ${fmtFrac(part2, 12)} = ${ans}`;
+      return { expr, bound, ans, explanation };
+    } else {
+      const a = rand(1, 2);
+      const b = rand(1, 3);
+      const expr = `y = x<sup>3</sup>`;
+      const bound = `และแกน X บนช่วง [−${a}, ${b}]`;
+      const part1 = Math.abs(evalAnti12(1, 0, 0, 0, 0) - evalAnti12(1, 0, 0, 0, -a));
+      const part2 = Math.abs(evalAnti12(1, 0, 0, 0, b) - evalAnti12(1, 0, 0, 0, 0));
+      const ans = fmtFrac(part1 + part2, 12);
+      const explanation = `ตัดแกน X ที่ x = 0: −∫<sub>−${a}</sub><sup>0</sup> x<sup>3</sup>dx + ∫<sub>0</sub><sup>${b}</sup> x<sup>3</sup>dx = ${ans}`;
+      return { expr, bound, ans, explanation };
+    }
+  }
+
+  // 4. พื้นที่ระหว่างเส้นโค้ง 2 เส้น
+  if (kind === "between") {
+    const subType = rand(1, 3);
+    if (subType === 1) {
+      const m = rand(2, Math.min(5, cap + 1));
+      const expr = `y = ${formatPoly(0, 0, m, 0)} และ y = x<sup>2</sup>`;
+      const bound = `พื้นที่ปิดล้อมระหว่างเส้นโค้งทั้งสอง`;
+      const area12 = evalAnti12(0, -1, m, 0, m) - evalAnti12(0, -1, m, 0, 0);
+      const ans = fmtFrac(area12, 12);
+      const explanation = `จุดตัด x = 0, ${m}: A = ∫<sub>0</sub><sup>${m}</sup> (${m}x − x<sup>2</sup>) dx = ${ans}`;
+      return { expr, bound, ans, explanation };
+    } else if (subType === 2) {
+      const r = rand(1, 2);
+      const k = rand(1, 2);
+      const expr = `y = ${formatPoly(0, -k, 0, k * r * r)} และ y = ${formatPoly(0, k, 0, -k * r * r)}`;
+      const bound = `พื้นที่ปิดล้อมระหว่างเส้นโค้งทั้งสอง`;
+      const area12 = evalAnti12(0, -2 * k, 0, 2 * k * r * r, r) - evalAnti12(0, -2 * k, 0, 2 * k * r * r, -r);
+      const ans = fmtFrac(area12, 12);
+      const explanation = `จุดตัด x = ±${r}: A = ∫<sub>−${r}</sub><sup>${r}</sup> (${formatPoly(0, -2 * k, 0, 2 * k * r * r)}) dx = ${ans}`;
+      return { expr, bound, ans, explanation };
+    } else {
+      const pairs = [[-1, 2], [-2, 3], [-1, 3], [-2, 1]];
+      const [p, q] = pairs[rand(0, pairs.length - 1)];
+      const m = p + q;
+      const c = -(p * q);
+      const expr = `y = ${formatPoly(0, 0, m, c)} และ y = x<sup>2</sup>`;
+      const bound = `พื้นที่ปิดล้อมระหว่างเส้นโค้งทั้งสอง`;
+      const area12 = evalAnti12(0, -1, m, c, q) - evalAnti12(0, -1, m, c, p);
+      const ans = fmtFrac(area12, 12);
+      const explanation = `จุดตัด x = ${p}, ${q}: A = ∫<sub>${p}</sub><sup>${q}</sup> (${formatPoly(0, -1, m, c)}) dx = ${ans}`;
+      return { expr, bound, ans, explanation };
+    }
+  }
+
+  return makeQuestion("above", level, maxNum);
+}
+
+function generate() {
+  const count = Math.max(1, Math.min(40, Number($("count").value) || 8));
+  $("count").value = count;
+  const sheetCount = Math.max(1, Math.min(40, Number($("sheetCount").value) || 1));
+  $("sheetCount").value = sheetCount;
+
+  const maxNum = Number($("maxNum").value);
+  const level = $("level").value;
+  const mode = $("mode").value;
+
+  const allKinds = ["above", "below", "cross", "between", "graph"];
+  const kinds = mode === "mixed" ? allKinds : [mode];
+
+  const globallySeen = new Set();
+  worksheets = [];
+
+  for (let page = 0; page < sheetCount; page++) {
+    const items = [], seen = new Set();
+    let tries = 0;
+    while (items.length < count && tries < count * sheetCount * 160) {
+      tries++;
+      const kind = mode === "mixed" ? kinds[items.length % kinds.length] : kinds[0];
+      const q = makeQuestion(kind, level, maxNum);
+      const key = `${q.expr}|${q.bound}`;
+      if (!seen.has(key) && !globallySeen.has(key)) {
+        seen.add(key);
+        globallySeen.add(key);
+        items.push(q);
+      }
+    }
+    let fallback = 0;
+    while (items.length < count && fallback < count * 140) {
+      fallback++;
+      const q = makeQuestion(kinds[rand(0, kinds.length - 1)], level, maxNum);
+      const key = `${q.expr}|${q.bound}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        items.push(q);
+      }
+    }
+    if (mode === "mixed") {
+      for (let i = items.length - 1; i > 0; i--) {
+        const j = rand(0, i);
+        [items[i], items[j]] = [items[j], items[i]];
+      }
+    }
+    worksheets.push(items);
+  }
+  render();
+}
+
+function render() {
+  const levelNames = { easy: "ระดับพื้นฐาน", medium: "ระดับปานกลาง", hard: "ระดับท้าทาย" };
+  const modeTags = {
+    above: "เส้นโค้งเหนือแกน X",
+    below: "เส้นโค้งใต้แกน X",
+    cross: "เส้นโค้งตัดแกน X",
+    between: "พื้นที่ระหว่างเส้นโค้ง",
+    graph: "โจทย์กราฟแรเงาพื้นที่ปิดล้อม",
+    mixed: "ข้อความ + โจทย์กราฟแรเงา"
+  };
+
+  const levelText = levelNames[$("level").value];
+  const topicText = modeTags[$("mode").value];
+  const isWorkMode = $("layoutStyle").value === "work";
+  const countPerSheet = Number($("count").value) || 8;
+  const isDense = !isWorkMode && countPerSheet > 20;
+  const subtitle = $("schoolName").value.trim() || "คณิตศาสตร์เพิ่มเติม (แคลคูลัสเบื้องต้น) • ชั้น ม.6";
+
+  $("total").textContent = `${worksheets.length} ชุด • ${countPerSheet} ข้อต่อแผ่น`;
+  $("densityBadge").textContent = isWorkMode
+    ? "โหมดแสดงวิธีทำ"
+    : isDense
+      ? "โหมดกะทัดรัด (21–40 ข้อ/แผ่น)"
+      : "โหมดมาตรฐาน (1–20 ข้อ/แผ่น)";
+
+  $("sheets").innerHTML = worksheets.map((items, page) => `
+    <section class="sheet ${answersVisible ? "show-answers" : ""}">
+      <header class="sheet-banner">
+        <div class="banner-left">
+          <div class="tag-group">
+            <span class="subject-tag">∫ ใบงานวิชาแคลคูลัส</span>
+            <span class="topic-chip">${topicText}</span>
+          </div>
+          <h1>เรื่อง การหาพื้นที่ใต้เส้นโค้ง</h1>
+          <p class="sheet-subtitle">${escapeHtml(subtitle)}</p>
+        </div>
+        <div class="banner-right">
+          <div class="set-badge">ชุดที่ ${page + 1} / ${worksheets.length}</div>
+          <span class="level-badge">${levelText}</span>
+        </div>
+      </header>
+
+      <div class="student-bar">
+        <div class="info-box"><strong>ชื่อ–สกุล</strong><span class="dotted-line"></span></div>
+        <div class="info-box"><strong>ชั้น</strong><span class="dotted-line"></span><strong>เลขที่</strong><span class="dotted-line"></span></div>
+        <div class="info-box score-box">คะแนน .......... / ${items.length}</div>
+      </div>
+
+      <div class="instruction">
+        <div class="instruction-left">
+          <span class="instruction-icon">∫</span>
+          <span><strong>คำชี้แจง:</strong> จงหาพื้นที่ที่ปิดล้อมด้วยเส้นโค้งหรือพื้นที่ส่วนที่แรเงาในแต่ละข้อต่อไปนี้ (ตอบเป็นจำนวนเต็มหรือเศษส่วนอย่างต่ำ)</span>
+        </div>
+        <span class="sign-rule-pill">A = ∫<sub>a</sub><sup>b</sup> |f(x)| dx</span>
+      </div>
+
+      <div class="questions ${isWorkMode ? "work-mode" : isDense ? "dense-grid" : ""}">
+        ${items.map((q, i) => `
+          <div class="q ${q.svg ? "has-graph" : ""}">
+            <div class="q-top">
+              <span class="num">${i + 1}</span>
+              <div class="q-content">
+                <span class="expr">${q.expr}</span>
+                <span class="bound-text">${q.bound}</span>
+              </div>
+            </div>
+            ${q.svg ? `<div class="q-graph-box">${q.svg}</div>` : ""}
+            <div class="work-lines">
+              <div class="work-line">${answersVisible ? "แนวคิด: " + q.explanation : ""}</div>
+            </div>
+            <div class="q-bottom">
+              <span class="ans-label">${answersVisible ? "เฉลย A =" : "พื้นที่ ="}</span>
+              <span class="blank">${answersVisible ? q.ans : ""}</span>
+              <span class="unit-txt">ตร.หน่วย</span>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+
+      <footer class="sheet-footer">
+        <span class="teacher-badge">👨‍🏫 ครูศุภชัย เรืองเดช</span>
+        <span class="formula-hint">โรงเรียนพนมศึกษา • วิชาแคลคูลัสเบื้องต้น</span>
+      </footer>
+    </section>
+  `).join("");
+
+  $("toggle").textContent = answersVisible ? "✕ ซ่อนเฉลยคำตอบ" : "✓ แสดงเฉลยคำตอบ";
+}
+
+function escapeHtml(str) {
+  return str.replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+}
+
+$("new").addEventListener("click", generate);
+$("toggle").addEventListener("click", () => { answersVisible = !answersVisible; render(); });
+$("pdf").addEventListener("click", () => window.print());
+
+$("image").addEventListener("click", async () => {
+  const overlay = $("saving");
+  overlay.style.display = "flex";
+  try {
+    await document.fonts.ready;
+    const sheets = document.querySelectorAll(".sheet");
+    for (let i = 0; i < sheets.length; i++) {
+      const canvas = await html2canvas(sheets[i], { scale: 2, backgroundColor: "#ffffff", useCORS: true });
+      const a = document.createElement("a");
+      a.href = canvas.toDataURL("image/jpeg", 0.96);
+      a.download = `${answersVisible ? "เฉลย" : "ใบงาน"}-แคลคูลัส-พื้นที่ใต้เส้นโค้ง-ชุดที่-${i + 1}.jpg`;
+      a.click();
+      await new Promise(r => setTimeout(r, 250));
+    }
+  } catch (e) {
+    alert("ไม่สามารถสร้างไฟล์ JPG ได้ กรุณาลองใหม่");
+    console.error(e);
+  } finally {
+    overlay.style.display = "none";
+  }
+});
+
+["mode", "count", "sheetCount", "maxNum", "level"].forEach(id => $(id).addEventListener("change", generate));
+["layoutStyle", "schoolName"].forEach(id => $(id).addEventListener("input", render));
+
+$("level").addEventListener("change", () => {
+  $("levelHint").textContent = {
+    easy: "ง่าย: เน้นกราฟเส้นตรงและพาราโบลาพื้นฐาน ช่วงอินทิเกรตคำนวณง่าย",
+    medium: "ปานกลาง: กราฟเส้นโค้งพาราโบลา เหนือแกน ใต้แกน ตัดแกน และพื้นที่ระหว่างกราฟ 2 เส้น",
+    hard: "ยาก: รวมพหุนามดีกรี 3 เส้นโค้งตัดแกนหลายช่วง และจุดตัดระหว่างพาราโบลากับเส้นตรง"
+  }[$("level").value];
+});
+
+document.querySelectorAll("[data-t]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.body.dataset.theme = btn.dataset.t;
+    document.querySelectorAll("[data-t]").forEach(x => x.classList.toggle("active", x === btn));
+  });
+});
+
+generate();
+</script>
+</body>
+</html>
